@@ -2,17 +2,18 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Laporan Retur Masuk - CV SBS</title>
+    <title>Laporan Retur Masuk - CV. SARI BUMI SAKTI (SBS)</title>
     <style>
         body { font-family: Arial, sans-serif; font-size: 12px; color: #111; margin: 20px; }
         .header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 12px; margin-bottom: 20px; }
         .header h1 { font-size: 18px; margin: 0 0 4px; }
         .header p { margin: 2px 0; color: #555; }
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
         th, td { border: 1px solid #999; padding: 7px 9px; text-align: left; }
         th { background: #f0f0f0; font-weight: bold; }
         .text-right { text-align: right; }
         .text-center { text-align: center; }
+        .section-title { font-size: 13px; margin: 18px 0 6px; font-weight: bold; text-transform: uppercase; color: #222; }
         .footer { margin-top: 40px; display: flex; justify-content: space-between; }
         @media print { .no-print { display: none; } body { margin: 0; } }
     </style>
@@ -29,6 +30,47 @@
         <p style="font-size: 11px;">Periode: {{ date('d F Y', strtotime($startDate)) }} s/d {{ date('d F Y', strtotime($endDate)) }}</p>
     </div>
 
+    @if(isset($rekapJenis) && $rekapJenis->count() > 0)
+    <div class="section-title">I. Rekapitulasi Retur Masuk Berdasarkan Jenis Barang</div>
+    <table>
+        <thead>
+            <tr>
+                <th class="text-center" style="width: 30px;">No</th>
+                <th>Jenis Barang</th>
+                <th class="text-center">Jumlah Transaksi</th>
+                <th class="text-right">Kondisi Layak (per Satuan)</th>
+                <th class="text-right">Kondisi Rusak (per Satuan)</th>
+                <th class="text-right">Total Retur (per Satuan)</th>
+                <th class="text-right">Total Nilai (Rp)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach($rekapJenis as $idx => $r)
+            <tr>
+                <td class="text-center">{{ $idx + 1 }}</td>
+                <td><strong>{{ $r['nama_jenis'] }}</strong></td>
+                <td class="text-center">{{ $r['jumlah_transaksi'] }} Transaksi</td>
+                <td class="text-right" style="color:#166534;"><strong>{{ $r['rincian_layak'] }}</strong></td>
+                <td class="text-right" style="color:#991b1b;"><strong>{{ $r['rincian_rusak'] }}</strong></td>
+                <td class="text-right"><strong>{{ $r['rincian_total'] }}</strong></td>
+                <td class="text-right">Rp {{ number_format($r['total_nominal'], 0, ',', '.') }}</td>
+            </tr>
+            @endforeach
+        </tbody>
+        <tfoot>
+            <tr style="font-weight: bold; background: #fafafa;">
+                <td colspan="2" class="text-right">TOTAL RETUR MASUK:</td>
+                <td class="text-center">{{ $totalTransaksi }} Transaksi</td>
+                <td class="text-right" style="color:#166534;">{{ number_format($totalLayak) }} Unit Layak</td>
+                <td class="text-right" style="color:#991b1b;">{{ number_format($totalRusak) }} Unit Rusak</td>
+                <td class="text-right">{{ number_format($totalKuantitas) }} Total Unit</td>
+                <td class="text-right">Rp {{ number_format($totalNominal, 0, ',', '.') }}</td>
+            </tr>
+        </tfoot>
+    </table>
+    @endif
+
+    <div class="section-title" style="margin-top: 24px;">II. Rincian Detail Transaksi Retur Masuk</div>
     <table>
         <thead>
             <tr>
@@ -49,12 +91,18 @@
                 <td class="text-center">{{ $index + 1 }}</td>
                 <td style="font-family: monospace;">{{ $t->no_transaksi }}</td>
                 <td>{{ $t->tanggal_retur->format('d/m/Y') }}</td>
-                <td>{{ $t->pelanggan ?: ($t->supplier->nama_supplier ?? '-') }}</td>
-                <td>{{ $t->barangKeluar ? $t->barangKeluar->no_transaksi : 'Input Langsung' }}</td>
+                <td>{{ $t->pelanggan }}</td>
+                <td>{{ $t->barangKeluar->no_transaksi ?? '-' }}</td>
                 <td>{{ $t->alasan ?: '-' }}</td>
                 <td>
                     @foreach($t->detail as $d)
-                        <div>- {{ $d->barang->nama_barang ?? '-' }} ({{ $d->jumlah }} {{ $d->barang->satuan ?? 'unit' }}) [{{ strtoupper($d->kondisi) }}]</div>
+                        <div>
+                            - {{ $d->barang->nama_barang ?? '-' }}
+                            ({{ number_format($d->jumlah) }} {{ $d->barang->satuan ?? '' }})
+                            <span style="font-size: 10px; font-weight: bold; color: {{ $d->kondisi === 'layak' ? '#166534' : '#991b1b' }};">
+                                [{{ strtoupper($d->kondisi) }}]
+                            </span>
+                        </div>
                     @endforeach
                 </td>
                 <td class="text-right">Rp {{ number_format($t->total, 0, ',', '.') }}</td>
@@ -74,7 +122,7 @@
     <div class="footer">
         <div>
             <p>Mengetahui,</p><br><br><br>
-            <p><strong>Pimpinan CV SBS</strong></p>
+            <p><strong>Pimpinan CV. Sari Bumi Sakti (SBS)</strong></p>
         </div>
         <div>
             <p>Dicetak Oleh,</p><br><br><br>

@@ -73,6 +73,48 @@
     </div>
 </div>
 
+<!-- REKAPITULASI BERDASARKAN JENIS BARANG -->
+@if(isset($rekapJenis) && $rekapJenis->count() > 0)
+<div class="card" style="margin-bottom:20px;">
+    <div class="card-title-bar">
+        <h3><i class="fas fa-layer-group" style="color:var(--warning); margin-right:8px;"></i> Rekapitulasi Adjustment Berdasarkan Jenis Barang</h3>
+        <span style="font-size:12px; color:var(--text-muted);">Pemisahan penambahan dan pengurangan stok per kategori produk (Periode Aktif)</span>
+    </div>
+    <div class="table-responsive">
+        <table class="tbl">
+            <thead>
+                <tr>
+                    <th style="width:40px;">No</th>
+                    <th>Jenis Barang</th>
+                    <th style="text-align:center;">Jumlah Transaksi</th>
+                    <th style="text-align:right;">Penambahan Stok (per Satuan)</th>
+                    <th style="text-align:right;">Pengurangan Stok (per Satuan)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($rekapJenis as $idx => $r)
+                <tr>
+                    <td style="color:var(--text-muted);">{{ $idx + 1 }}</td>
+                    <td style="font-weight:700;"><span class="badge badge-primary">{{ $r['nama_jenis'] }}</span></td>
+                    <td style="text-align:center; font-weight:600;">{{ $r['jumlah_transaksi'] }} Transaksi</td>
+                    <td style="text-align:right; font-weight:700; color:#86efac;">{{ $r['rincian_penambahan'] }}</td>
+                    <td style="text-align:right; font-weight:700; color:#f87171;">{{ $r['rincian_pengurangan'] }}</td>
+                </tr>
+                @endforeach
+            </tbody>
+            <tfoot>
+                <tr style="background:var(--bg-card); font-weight:bold;">
+                    <td colspan="2" style="text-align:right;">TOTAL TRANSAKSI:</td>
+                    <td style="text-align:center;">{{ $totalTransaksi }} Transaksi</td>
+                    <td style="text-align:right; color:#86efac;">{{ $totalPenambahan }} Trx Penambahan</td>
+                    <td style="text-align:right; color:#f87171;">{{ $totalPengurangan }} Trx Pengurangan</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+@endif
+
 <!-- TABEL -->
 <div class="card">
     <div class="card-title-bar">

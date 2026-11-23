@@ -82,6 +82,48 @@
     </div>
 </div>
 
+<!-- REKAPITULASI BERDASARKAN JENIS BARANG -->
+@if(isset($rekapJenis) && $rekapJenis->count() > 0)
+<div class="card" style="margin-bottom:20px;">
+    <div class="card-title-bar">
+        <h3><i class="fas fa-layer-group" style="color:var(--primary-light); margin-right:8px;"></i> Rekapitulasi Stok Berdasarkan Jenis Barang</h3>
+        <span style="font-size:12px; color:var(--text-muted);">Akumulasi stok dan valuasi per kategori produk</span>
+    </div>
+    <div class="table-responsive">
+        <table class="tbl">
+            <thead>
+                <tr>
+                    <th style="width:40px;">No</th>
+                    <th>Jenis Barang</th>
+                    <th style="text-align:center;">Jumlah Produk</th>
+                    <th style="text-align:right;">Total Stok per Satuan</th>
+                    <th style="text-align:right;">Valuasi Nilai Aset</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($rekapJenis as $idx => $r)
+                <tr>
+                    <td style="color:var(--text-muted);">{{ $idx + 1 }}</td>
+                    <td style="font-weight:700;"><span class="badge badge-primary">{{ $r['nama_jenis'] }}</span></td>
+                    <td style="text-align:center; font-weight:600;">{{ $r['jumlah_item'] }} SKU</td>
+                    <td style="text-align:right; font-weight:700; color:var(--text-primary);">{{ $r['rincian_satuan'] }}</td>
+                    <td style="text-align:right; font-weight:700; color:#86efac;">Rp {{ number_format($r['total_nilai'], 0, ',', '.') }}</td>
+                </tr>
+                @endforeach
+            </tbody>
+            <tfoot>
+                <tr style="background:var(--bg-card); font-weight:bold;">
+                    <td colspan="2" style="text-align:right;">TOTAL KESELURUHAN:</td>
+                    <td style="text-align:center;">{{ $barangList->count() }} SKU</td>
+                    <td style="text-align:right;">{{ number_format($totalStokFisik) }} Unit Fisik</td>
+                    <td style="text-align:right; color:#86efac;">Rp {{ number_format($totalNilaiAset, 0, ',', '.') }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+@endif
+
 <!-- TABEL REKAP -->
 <div class="card">
     <div class="card-title-bar">

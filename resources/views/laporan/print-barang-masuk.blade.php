@@ -2,17 +2,18 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Laporan Barang Masuk - CV SBS</title>
+    <title>Laporan Barang Masuk - CV. SARI BUMI SAKTI (SBS)</title>
     <style>
         body { font-family: Arial, sans-serif; font-size: 12px; color: #111; margin: 20px; }
         .header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 12px; margin-bottom: 20px; }
         .header h1 { font-size: 18px; margin: 0 0 4px; }
         .header p { margin: 2px 0; color: #555; }
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
         th, td { border: 1px solid #999; padding: 7px 9px; text-align: left; }
         th { background: #f0f0f0; font-weight: bold; }
         .text-right { text-align: right; }
         .text-center { text-align: center; }
+        .section-title { font-size: 13px; margin: 18px 0 6px; font-weight: bold; text-transform: uppercase; color: #222; }
         .footer { margin-top: 40px; display: flex; justify-content: space-between; }
         @media print {
             .no-print { display: none; }
@@ -27,11 +28,46 @@
     </div>
 
     <div class="header">
-        <h1>CV. SUMBER BERKAH SEJAHTERA (SBS)</h1>
+        <h1>CV. SARI BUMI SAKTI (SBS)</h1>
         <p>Laporan Penerimaan Transaksi Barang Masuk (Inbound)</p>
         <p style="font-size: 11px;">Periode: {{ date('d F Y', strtotime($startDate)) }} s/d {{ date('d F Y', strtotime($endDate)) }}</p>
     </div>
 
+    @if(isset($rekapJenis) && $rekapJenis->count() > 0)
+    <div class="section-title">I. Rekapitulasi Barang Masuk Berdasarkan Jenis Barang</div>
+    <table>
+        <thead>
+            <tr>
+                <th class="text-center" style="width: 30px;">No</th>
+                <th>Jenis Barang</th>
+                <th class="text-center">Jumlah Transaksi</th>
+                <th class="text-right">Total Kuantitas Masuk per Satuan</th>
+                <th class="text-right">Total Nilai (Rp)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach($rekapJenis as $idx => $r)
+            <tr>
+                <td class="text-center">{{ $idx + 1 }}</td>
+                <td><strong>{{ $r['nama_jenis'] }}</strong></td>
+                <td class="text-center">{{ $r['jumlah_transaksi'] }} Transaksi</td>
+                <td class="text-right"><strong>{{ $r['rincian_satuan'] }}</strong></td>
+                <td class="text-right">Rp {{ number_format($r['total_nominal'], 0, ',', '.') }}</td>
+            </tr>
+            @endforeach
+        </tbody>
+        <tfoot>
+            <tr style="font-weight: bold; background: #fafafa;">
+                <td colspan="2" class="text-right">TOTAL PENGADAAN:</td>
+                <td class="text-center">{{ $totalTransaksi }} Transaksi</td>
+                <td class="text-right">{{ number_format($totalKuantitas) }} Total Unit</td>
+                <td class="text-right">Rp {{ number_format($totalNominal, 0, ',', '.') }}</td>
+            </tr>
+        </tfoot>
+    </table>
+    @endif
+
+    <div class="section-title" style="margin-top: 24px;">II. Rincian Detail Transaksi Barang Masuk</div>
     <table>
         <thead>
             <tr>
@@ -55,7 +91,7 @@
                 <td>{{ $t->no_surat_jalan ?: '-' }}</td>
                 <td>
                     @foreach($t->detail as $d)
-                        <div>- {{ $d->barang->nama_barang ?? '-' }} ({{ $d->jumlah }} {{ $d->barang->satuan ?? '' }})</div>
+                        <div>- {{ $d->barang->nama_barang ?? '-' }} ({{ number_format($d->jumlah) }} {{ $d->barang->satuan ?? '' }})</div>
                     @endforeach
                 </td>
                 <td class="text-right">Rp {{ number_format($t->total, 0, ',', '.') }}</td>
@@ -76,12 +112,12 @@
         <div>
             <p>Mengetahui,</p>
             <br><br><br>
-            <p><strong>Pimpinan CV SBS</strong></p>
+            <p><strong>Pimpinan CV. Sari Bumi Sakti (SBS)</strong></p>
         </div>
         <div>
             <p>Dicetak Oleh,</p>
             <br><br><br>
-            <p><strong>{{ auth()->user()->nama }}</strong><br>Petugas Gudang</p>
+            <p><strong>{{ auth()->user()->nama ?? 'Petugas Gudang' }}</strong><br>Petugas Gudang</p>
         </div>
     </div>
 </body>

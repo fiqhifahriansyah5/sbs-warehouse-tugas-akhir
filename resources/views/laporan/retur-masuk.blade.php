@@ -68,6 +68,54 @@
     </div>
 </div>
 
+<!-- REKAPITULASI BERDASARKAN JENIS BARANG -->
+@if(isset($rekapJenis) && $rekapJenis->count() > 0)
+<div class="card" style="margin-bottom:20px;">
+    <div class="card-title-bar">
+        <h3><i class="fas fa-layer-group" style="color:#86efac; margin-right:8px;"></i> Rekapitulasi Retur Masuk Berdasarkan Jenis Barang</h3>
+        <span style="font-size:12px; color:var(--text-muted);">Pemisahan kondisi layak & rusak per kategori produk (Periode Aktif)</span>
+    </div>
+    <div class="table-responsive">
+        <table class="tbl">
+            <thead>
+                <tr>
+                    <th style="width:40px;">No</th>
+                    <th>Jenis Barang</th>
+                    <th style="text-align:center;">Jumlah Transaksi</th>
+                    <th style="text-align:right;">Kondisi Layak (per Satuan)</th>
+                    <th style="text-align:right;">Kondisi Rusak (per Satuan)</th>
+                    <th style="text-align:right;">Total Retur (per Satuan)</th>
+                    <th style="text-align:right;">Total Nilai (Rp)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach($rekapJenis as $idx => $r)
+                <tr>
+                    <td style="color:var(--text-muted);">{{ $idx + 1 }}</td>
+                    <td style="font-weight:700;"><span class="badge badge-primary">{{ $r['nama_jenis'] }}</span></td>
+                    <td style="text-align:center; font-weight:600;">{{ $r['jumlah_transaksi'] }} Transaksi</td>
+                    <td style="text-align:right; font-weight:700; color:#86efac;">{{ $r['rincian_layak'] }}</td>
+                    <td style="text-align:right; font-weight:700; color:#f87171;">{{ $r['rincian_rusak'] }}</td>
+                    <td style="text-align:right; font-weight:700; color:var(--text-primary);">{{ $r['rincian_total'] }}</td>
+                    <td style="text-align:right; font-weight:700; color:#86efac;">Rp {{ number_format($r['total_nominal'], 0, ',', '.') }}</td>
+                </tr>
+                @endforeach
+            </tbody>
+            <tfoot>
+                <tr style="background:var(--bg-card); font-weight:bold;">
+                    <td colspan="2" style="text-align:right;">TOTAL RETUR MASUK:</td>
+                    <td style="text-align:center;">{{ $totalTransaksi }} Transaksi</td>
+                    <td style="text-align:right; color:#86efac;">{{ number_format($totalLayak) }} Unit Layak</td>
+                    <td style="text-align:right; color:#f87171;">{{ number_format($totalRusak) }} Unit Rusak</td>
+                    <td style="text-align:right;">{{ number_format($totalKuantitas) }} Total Unit</td>
+                    <td style="text-align:right; color:#86efac;">Rp {{ number_format($totalNominal, 0, ',', '.') }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+@endif
+
 <!-- TABEL -->
 <div class="card">
     <div class="card-title-bar">
